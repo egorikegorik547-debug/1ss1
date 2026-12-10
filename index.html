@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>КиберЩит — защита паролей и антифишинг</title>
+<meta name="claude:search" content="КиберЩит — школьное веб-приложение по кибербезопасности. Проверяет надёжность пароля и время подбора, генерирует пароли и проводит тест «Антифишинг»: 5 случайных ситуаций из большого банка. Тёмная тема в стиле хакерского терминала. Похоже на password checker и security awareness quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#070d14;--panel:#0d1722;--line:#1b2c3d;--tx:#d6e4f0;--mut:#7f97ab;--ac:#2de2d0;--bad:#ff5470;--warn:#ffb347;--ok:#5ee07a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070d14}}
+:root[data-theme="dark"]{--bg:#070d14}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0,transparent 0,var(--bg) 75%);pointer-events:none;z-index:-1}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 12px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.logo{width:56px;height:64px;flex:none;filter:drop-shadow(0 0 12px rgba(45,226,208,.5))}
+h1{margin:0;font:700 clamp(30px,6vw,46px)/1 "Consolas","Courier New",monospace;letter-spacing:-.02em;color:var(--ac)}
+header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);font:inherit;font-weight:600;padding:12px 16px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ac);border-bottom-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px}
+section.on{display:block}
+h2{margin:0 0 4px;font-size:22px}
+.sub{color:var(--mut);margin:0 0 18px}
+.row{display:flex;gap:8px}
+input[type=text],input[type=password]{flex:1;min-width:0;background:#060b11;border:1px solid var(--line);color:var(--tx);font:18px "Consolas","Courier New",monospace;padding:12px 14px;border-radius:4px}
+.btn{background:var(--ac);color:#04201d;border:0;border-radius:4px;font:inherit;font-weight:700;padding:12px 18px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.ghost:hover{border-color:var(--ac)}
+.bar{height:10px;background:#060b11;border:1px solid var(--line);border-radius:5px;margin:18px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--bad);transition:width .3s,background .3s}
+.lvl{display:flex;justify-content:space-between;font-weight:700;flex-wrap:wrap;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.stat{border-left:3px solid var(--ac);background:#0a121b;padding:10px 14px}
+.stat small{color:var(--mut);display:block}
+.stat b{font:700 20px "Consolas","Courier New",monospace}
+ul.tips{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.tips li{padding:8px 12px;background:#0a121b;border-radius:4px;border-left:3px solid var(--line)}
+ul.tips li.no{border-left-color:var(--bad)}
+ul.tips li.yes{border-left-color:var(--ok);color:var(--mut)}
+.gen-out{font:700 clamp(18px,4vw,26px) "Consolas","Courier New",monospace;word-break:break-all;background:#060b11;border:1px solid var(--line);border-radius:4px;padding:16px;min-height:62px;color:var(--ac);margin-bottom:14px}
+.opts{display:grid;gap:12px;margin-bottom:16px}
+label.ck{display:flex;gap:10px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#2de2d0}
+input[type=range]{width:100%;accent-color:#2de2d0}
+.len{font:700 18px "Consolas","Courier New",monospace;color:var(--ac)}
+.q-head{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:10px}
+.prog{height:4px;background:#060b11;margin-bottom:18px}.prog i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.scn{background:#0a121b;border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:0 0 14px;font-size:17px}
+.scn code{color:var(--warn);font-family:"Consolas","Courier New",monospace;word-break:break-all}
+.ans{display:grid;gap:8px}
+.ans button{text-align:left;background:#0a121b;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font:inherit;cursor:pointer}
+.ans button:hover:not(:disabled){border-color:var(--ac)}
+.ans button:disabled{cursor:default}
+.ans button.good{border-color:var(--ok);background:rgba(94,224,122,.1)}
+.ans button.bad{border-color:var(--bad);background:rgba(255,84,112,.1)}
+.exp{margin-top:14px;padding:14px 16px;border-radius:4px;border-left:4px solid var(--ok);background:#0a121b}
+.exp.bad{border-left-color:var(--bad)}
+.exp strong{display:block;margin-bottom:4px}
+.res{text-align:center;padding:10px 0}
+.res .score{font:700 64px "Consolas","Courier New",monospace;color:var(--ac)}
+.fld{display:block;font-weight:600;margin-bottom:6px}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+details{margin-top:14px}summary{cursor:pointer;color:var(--ac)}
+details input{width:100%;margin-top:8px;font-size:16px}
+.modes{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.modes input{accent-color:#2de2d0}
+.review{text-align:left;margin:20px 0}
+.review .exp{margin-top:10px}
+[hidden]{display:none!important}
+.help{margin:0;padding-left:24px;display:grid;gap:12px}
+.help li::marker{color:var(--ac);font-weight:700}
+#p h3{margin:18px 0 4px;font-size:17px;color:var(--ac)}
+#p p{margin:0 0 8px}#p ul{margin:0;padding-left:22px}
+#p a{color:var(--ac)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ac);color:#04201d;font-weight:700;padding:10px 20px;border-radius:4px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:860px;margin:0 auto;padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg class="logo" viewBox="0 0 56 64" aria-hidden="true"><path d="M28 3 52 12v20c0 15-10 26-24 29C14 58 4 47 4 32V12z" fill="#0d1722" stroke="#2de2d0" stroke-width="3"/><rect x="18" y="29" width="20" height="16" rx="2" fill="#2de2d0"/><path d="M21 29v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#2de2d0" stroke-width="3"/></svg>
+<div><h1>КиберЩит</h1><p>Проверь пароль, создай надёжный и научись распознавать обман</p></div>
+</header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="a" id="tab-a" aria-controls="a" tabindex="0">Анализатор пароля</button>
+<button role="tab" aria-selected="false" data-t="g" id="tab-g" aria-controls="g" tabindex="-1">Генератор паролей</button>
+<button role="tab" aria-selected="false" data-t="q" id="tab-q" aria-controls="q" tabindex="-1">Тест «Антифишинг»</button>
+<button role="tab" aria-selected="false" data-t="h" id="tab-h" aria-controls="h" tabindex="-1">Меня взломали</button>
+<button role="tab" aria-selected="false" data-t="p" id="tab-p" aria-controls="p" tabindex="-1">О проекте</button>
+</nav>
+
+<section id="a" class="on" role="tabpanel" aria-labelledby="tab-a">
+<h2>Насколько надёжен твой пароль?</h2>
+<p class="sub">Пароль не покидает браузер: проверка идёт прямо на твоём устройстве.</p>
+<label class="fld" for="pw">Пароль</label>
+<div class="row"><input id="pw" type="password" placeholder="Введи пароль для проверки" autocomplete="off" spellcheck="false"><button class="btn ghost" id="eye" type="button">Показать</button></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="lvl" aria-live="polite"><span id="lvl">Введи пароль</span><span id="bits" style="color:var(--mut)"></span></div>
+<div class="stats"><div class="stat"><small>Примерное время (подбор по словарям)</small><b id="time">—</b></div><div class="stat"><small>Полный перебор всех комбинаций</small><b id="brute">—</b></div><div class="stat"><small>Длина / набор символов</small><b id="info">—</b></div></div>
+<ul class="tips" id="tips"></ul>
+<details><summary>Проверить, нет ли в пароле личных данных</summary>
+<label class="note" for="me">Имя, фамилия, кличка питомца, год рождения (через пробел). Данные никуда не отправляются и не сохраняются.</label>
+<input id="me" type="text" autocomplete="off" spellcheck="false" placeholder="Например: Иван Петров 2010">
+</details>
+<p class="note">Оценка приблизительная: считаем, что злоумышленник украл базу и проверяет 10 млрд вариантов в секунду. Настоящие словари взломщиков намного больше, поэтому реальный пароль может оказаться слабее.</p>
+
+</section>
+
+<section id="g" role="tabpanel" aria-labelledby="tab-g">
+<h2>Генератор паролей</h2>
+<p class="sub">Случайные пароли на основе криптографического генератора браузера.</p>
+<div class="gen-out" id="out" aria-live="polite">Нажми «Сгенерировать»</div>
+<div class="modes" role="radiogroup" aria-label="Вид пароля">
+<label class="ck"><input type="radio" name="mode" value="chars" checked> Набор символов</label>
+<label class="ck"><input type="radio" name="mode" value="words" id="mw"> Фраза из слов (легче запомнить)</label>
+</div>
+<div class="opts" id="o-words" hidden>
+<div><label for="cnt">Количество слов: <span class="len" id="cntv">5</span></label><input type="range" id="cnt" min="4" max="6" value="5"></div>
+<p class="note">Случайные русские слова латиницей и число. Придумай по ним смешную картинку — так фраза запомнится. Не меняй слова на «свои»: выбор должен быть случайным. Для самых важных аккаунтов бери 6 слов.</p>
+</div>
+<div class="opts" id="o-chars">
+<div><label for="len">Длина пароля: <span class="len" id="lenv">16</span></label><input type="range" id="len" min="8" max="24" value="16"></div>
+<label class="ck"><input type="checkbox" id="cu" checked> Заглавные буквы (A–Z)</label>
+<label class="ck"><input type="checkbox" id="cd" checked> Цифры (0–9)</label>
+<label class="ck"><input type="checkbox" id="cs" checked> Спецсимволы (!@#$%…)</label>
+<p class="note">Похожие знаки (l, I, O, 0, 1) не используются, чтобы их не перепутать при вводе.</p>
+</div>
+<div class="row"><button class="btn" id="gen" type="button">Сгенерировать</button><button class="btn ghost" id="cp" type="button">Скопировать</button></div>
+</section>
+
+<section id="q" role="tabpanel" aria-labelledby="tab-q">
+<div id="quiz"></div>
+</section>
+
+<section id="h" role="tabpanel" aria-labelledby="tab-h">
+<h2>Меня взломали. Что делать?</h2>
+<p class="sub">Без паники. Действуй по порядку.</p>
+<ol class="help">
+<li><strong>Скажи взрослым.</strong> Родителям или учителю. Тебя не должны ругать: обмануть могут любого. Если пропали деньги или есть угрозы, взрослые помогут обратиться в полицию.</li>
+<li><strong>Если назвал данные карты или код из SMS.</strong> Сразу вместе со взрослыми звоните в банк по номеру на карте и блокируйте её.</li>
+<li><strong>Смени пароль.</strong> Зайди на сайт сам, не по ссылке из письма. Придумай новый пароль и смени его везде, где был такой же. Начни с почты: через неё восстанавливают остальные аккаунты.</li>
+<li><strong>Заверши чужие сеансы.</strong> В настройках безопасности выбери «Выйти на всех устройствах», проверь привязанные телефон и почту.</li>
+<li><strong>Включи двухфакторную защиту.</strong> Тогда одного пароля для входа будет мало.</li>
+<li><strong>Не можешь войти.</strong> Воспользуйся восстановлением доступа или напиши в официальную поддержку сервиса. Не плати тем, кто обещает «вернуть аккаунт».</li>
+<li><strong>Предупреди друзей.</strong> С твоего аккаунта им могут писать и просить деньги.</li>
+<li><strong>Сохрани доказательства.</strong> Сделай скриншоты переписки, писем и операций.</li>
+<li><strong>Проверь устройство.</strong> Если запускал незнакомый файл, отключи интернет и проверь устройство антивирусом. Пароли меняй с другого, чистого устройства.</li>
+</ol>
+</section>
+
+<section id="p" role="tabpanel" aria-labelledby="tab-p">
+<h2>О проекте</h2>
+<h3>Цель</h3>
+<p>Помочь школьникам создавать надёжные пароли, распознавать обман в сети и знать, что делать, если аккаунт взломали.</p>
+<h3>Как оценивается пароль</h3>
+<p>Программа ищет в пароле то, что взломщики пробуют в первую очередь: известные слова и имена, годы, повторы, последовательности, соседние клавиши и личные данные, если их указать. Остальные символы считаются случайными.</p>
+<p>Результат переводится в биты: каждый дополнительный бит удваивает число вариантов. Среднее время подбора — это половина всех вариантов, делённая на 10 миллиардов попыток в секунду.</p>
+<h3>Ограничения</h3>
+<ul>
+<li>Словарь сайта намного меньше настоящих словарей взломщиков, поэтому оценка бывает завышенной.</li>
+<li>Скорость подбора условная: она зависит от того, как сервис хранит пароли, и от оборудования.</li>
+<li>Сайт не проверяет, попадал ли пароль в утечки.</li>
+<li>Тест из 5 ситуаций не измеряет, насколько человек защищён в жизни.</li>
+</ul>
+<h3>Конфиденциальность</h3>
+<p>Пароль и личные данные обрабатываются только в браузере и никуда не отправляются.</p>
+<h3>Что почитать по теме (на английском)</h3>
+<ul>
+<li><a href="https://pages.nist.gov/800-63-4/sp800-63b/passwords" target="_blank" rel="noopener">NIST SP 800-63B: рекомендации о паролях</a></li>
+<li><a href="https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/wheeler" target="_blank" rel="noopener">D. Wheeler. zxcvbn: оценка надёжности пароля по шаблонам, 2016</a></li>
+</ul>
+</section>
+</div>
+<footer>Разработал: Батлуков Егор, ученик 10 класса МБОУ „Новозыковская СОШ имени Василия Нагайцева“</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2000)}
+
+/* Вкладки */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1});
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+
+document.querySelector('nav').onkeydown=e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  const t=[...document.querySelectorAll('nav button')],i=t.indexOf(document.activeElement);
+  if(i<0)return;e.preventDefault();
+  const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length];n.focus();n.click();
+};
+
+/* 1. Анализатор */
+const common=['password','qwerty','123456','12345678','123456789','1234567890','111111','000000','qwerty123','admin','letmein','iloveyou','пароль','йцукен','привет','12345','qazwsx','1q2w3e4r','password1','abc123'];
+const $pw=$('pw');
+$('eye').onclick=()=>{const h=$pw.type==='password';$pw.type=h?'text':'password';$('eye').textContent=h?'Скрыть':'Показать'};
+function fmt(s){
+  if(s<1)return 'мгновенно';
+  const u=[[31536000e9,'млрд лет'],[31536000e6,'млн лет'],[31536000e3,'тыс. лет'],[31536000,'лет'],[86400,'дн.'],[3600,'ч'],[60,'мин'],[1,'сек']];
+  if(s>=31536000e12)return 'больше триллиона лет';
+  for(const[v,n]of u)if(s>=v)return Math.round(s/v).toLocaleString('ru-RU')+' '+n;
+}
+const WORDS=('password pass admin user login welcome love hello dragon master monkey shadow sunshine princess football baseball soccer hockey batman superman iloveyou qwerty letmein trust secret summer winter spring autumn flower cookie killer hunter ranger tiger eagle wolf cool super mega ninja hacker cyber shield minecraft roblox fortnite gaming gamer player school student teacher computer internet google apple samsung iphone android freedom money happy lucky angel devil purple orange yellow black white green blue silver golden diamond star moon fire water earth horse bear mike alex john anna test guest root default dima sasha misha ivan artem nikita egor olya katya masha nastya polina privet parol shkola lubov drug пароль привет любовь школа учитель ученик друг дружба семья мама папа брат сестра собака кошка футбол хоккей москва россия лето зима весна осень солнце луна звезда огонь вода дракон тигр волк медведь герой король принцесса админ секрет тайна компьютер интернет телефон игра игрок майнкрафт роблокс алекс максим егор дима саша миша иван артем даниил никита анна оля катя маша настя полина йцукен marmelad shokolad konfeta pechenka solnyshko zaika kotik kotenok kisa pesik malysh lapochka krasotka zvezdochka angelok privetik parol123 lubimaya mama papa sobaka koshka druzhba semya rossiya moskva novosibirsk altai biysk barnaul spartak zenit alexander alexandr alex andrey andrei anton arina alina alisa alena anastasia anya angelina artem artyom bogdan boris vadim valera vanya varvara vasya vera veronika vika viktor viktoria vitaly vlad vladimir vladislav galina gleb gosha danil daniil daria dasha denis diana dima dmitry egor ekaterina elena eva evgeny zhenya ivan igor ilya inna irina kamila karina katerina kirill kira ksenia kristina lena leonid lera lisa liza lyuba lyudmila maksim maxim margarita marina maria matvey misha mihail nadia nastya natasha nikita nikolay nina oksana oleg olga pavel petr polina roman ruslan sabina sasha semen sergey sofia sonya stas stepan svetlana taisia tanya tatiana timofey timur ulyana fedor yulia yuri yana yaroslav ivanov petrov sidorov smirnov kuznetsov popov volkov sokolov lebedev kozlov novikov morozov александр алексей андрей антон арина алина алиса алена анастасия аня артем богдан борис вадим ваня варвара вера вероника вика виктор виктория виталий влад владимир владислав галина глеб данил даниил дарья даша денис диана дмитрий екатерина елена ева евгений женя иван игорь илья инна ирина камила карина кирилл кира ксения кристина лена леонид лера лиза людмила матвей михаил надя наташа николай нина оксана олег ольга павел петр полина роман руслан сергей софия соня степан светлана таисия таня татьяна тимофей тимур ульяна федор юлия юрий яна ярослав иванов петров сидоров смирнов кузнецов попов волков соколов лебедев козлов новиков морозов мармелад шоколад конфета солнышко зайка котик котенок малыш').split(' ');
+const PH=('adres afisha akula almaz ananas angar antenna aprel arena arka asfalt atlas avtobus aysberg bagazh bak balkon banan banka bant baran barsuk bashnya bazar begemot belka bereg bereza besedka beton binokl blin bloknot bober bochka boroda botinok braslet broshka brusnika bublik budilnik bukva bulka bumaga buran busy buton chashka chasy chayka chaynik cherdak cherepaha chernika chesnok chisla chulok derevnya divan domik doska drakon drova dubrava dudka dver dvor dyatel dym dynya eho ekler ekran ekvator elka eskiz ezhevika fanera fartuk fevral fialka figura filin film finik flag fleyta fonar fontan forel fortuna fregat frukt funduk futbolka galka gamak gayka gazeta girya globus gnezdo goroh gost grad greben grib groza grusha gudok gus gvozd hata hizhina hlopok hokkey holm homyak hor hrustal hudozhnik hvorost hvost igolka igrushka ikra imbir iney iskra iyun izvest izyum kabinet kacheli kadka kakao kaktus kalina kamen kapusta karandash karas kareta karman karta kasha kashtan kassa katok kazak kefir kerosin kit kivi klad klen kletka klyuch kofta kokos koleso kolodets koltso komar kompas kon konvert korabl koren korona korzina koshelek kotel kover kovsh krab kran krapiva kraska krokodil krolik krot krupa krylo krysha kukuruza kunitsa kupol kust kuvshin kuznets kvadrat kvarts labirint ladon laguna lampa lapsha lastochka lazer lebed led lepestok leto leyka liana limon lipa lisa list lodka lokot lopata loshad lozhka luch luk luna luzhayka lyzhi magnit malina mandarin marka maska maslo master matros mayak mayka mebel medved mel melnitsa mesyats metel metro mindal mishen miska moneta more morkov most motor muka muzey myata mylo mysh nakovalnya naves nerpa nitka noch norka nosorog nota oblako ochki odeyalo okean okno okun olen opushka orbita oreh orel organ osen ostrov otvertka oves ovrag ozero paket palatka palma panda parovoz parta parus pashnya pasta pauk pavlin pchela pechene pelmen penal perets pesok pianino pila pilot pirog pismo plasch platok plita ploschad plot podarok podkova podushka poezd pogoda pole polka popugay porog portret posuda potok poyas priboy probka prud pryanik psheno pugovitsa pult pustynya radio raduga raketa rakushka rassvet rechka redis reka repa resheto royal roza rubaha rubin ruchka ryabina rynok ryukzak sahar salat samokat samovar sani sapog saray schavel scheka schetka schit schuka sedlo sekret serdtse setka sever sfera shakal shalash shapka sharf shashki shayba shef shishka shkaf shkatulka shlem shnurok shokolad shpinat shtanga shtora shturval shuba shvabra signal siren skameyka sklad skovoroda smola sneg snegir sobor sokol soloma som soroka sosna sosulka sova sputnik stadion stakan stantsiya step stol straus strekoza strela strizh stul sugrob suhar sumka sunduk surok svecha svirel svistok syr taburet taksi talisman tapki tarakan tarelka teatr telefon telega ten terrasa testo tetrad tigr tort traktor tramvay trava tropa truba tryufel tsaplya tsarevna tsel tsement tsentr tsep tseremoniya tsifra tsikada tsitrus tsvetok tsyplenok tucha tuman tunets tvorog tykva tyulpan ugol uley ulitsa urozhay uschele utka utro uzel vagon vasilek vatrushka vaza venik veranda vershina veter vetka vilka vishnya vokzal volos vorota vosk vozduh vulkan vydra yagoda yakor yantar yanvar yascheritsa yaschik yastreb yubka yug yula yunga yurta zabor zakat zaliv zanoza zarya zebra zerkalo zhelud zhemchug zhiraf zhuk zhuravl zima zmeya zont zubr zvezda zvonok zyablik').split(' ');
+const PHSET=new Set(PH);
+const DICT=new Set(WORDS.concat(common,PH));
+const L1='йцукенгшщзхъфывапролджэячсмитьбю',L2="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+WORDS.forEach(w=>{if(/[а-я]/.test(w))DICT.add([...w].map(c=>L2[L1.indexOf(c)]||c).join(''))});
+const LM={'@':'a','4':'a','0':'o','!':'i','3':'e','$':'s','5':'s','7':'t','8':'b'};
+const KB=['qwertyuiop','asdfghjkl','zxcvbnm','1234567890','йцукенгшщзх','фывапролдж','ячсмитьбю'];
+const TR=Object.fromEntries('абвгдежзийклмнопрстуфхцчшщъыьэюя'.split('').map((c,i)=>[c,'a,b,v,g,d,e,zh,z,i,y,k,l,m,n,o,p,r,s,t,u,f,h,ts,ch,sh,sch,,y,,e,yu,ya'.split(',')[i]]));
+/* Личные слова и их варианты: транслит и набор в другой раскладке */
+function personal(){
+  const r=new Set();
+  $('me').value.toLowerCase().replace(/ё/g,'е').split(/[^a-zа-я0-9]+/).filter(w=>w.length>1).forEach(w=>{
+    r.add(w);
+    if(/[а-я]/.test(w)){r.add([...w].map(c=>TR[c]??c).join(''));r.add([...w].map(c=>L2[L1.indexOf(c)]||c).join(''))}
+    if(/^(19|20)\d\d$/.test(w))r.add(w.slice(2));
+  });
+  return [...r].filter(w=>w.length>1);
+}
+/* Оценка «умного» подбора: минимальная цена разбора пароля на шаблоны */
+function est(p,pool){
+  const n=p.length,lo=p.toLowerCase().replace(/ё/g,'е'),me=personal(),cb=Math.log2(pool||1);
+  const V=[[...lo].map(c=>c==='1'?'l':LM[c]||c).join(''),[...lo].map(c=>c==='1'?'i':LM[c]||c).join('')];
+  const best=Array(n+1).fill(Infinity),from=[];best[0]=0;
+  const set=(j,c,i,t)=>{if(c<best[j]){best[j]=c;from[j]={i,t}}};
+  for(let i=0;i<n;i++){
+    /* повторяющийся разделитель почти ничего не добавляет */
+    set(i+1,best[i]+(/[-_. ]/.test(p[i])&&p.indexOf(p[i])<i?1:cb),i,null);
+    for(const m of me)if(lo.startsWith(m,i))set(i+m.length,best[i]+3,i,'личные данные «'+p.slice(i,i+m.length)+'»');
+    for(let j=i+1;j<=n&&/\d/.test(p[j-1]);j++)set(j,best[i]+(j-i)*3.33+1,i,null);
+    for(let j=i+3;j<=n;j++){
+      const s=p.slice(i,j),sl=lo.slice(i,j),len=j-i;
+      if(/^(.)\1+$/.test(s))set(j,best[i]+5+Math.log2(len),i,'повтор «'+s+'»');
+      const d=sl.charCodeAt(1)-sl.charCodeAt(0);
+      if(Math.abs(d)===1&&[...sl].every((c,k)=>k===0||c.charCodeAt(0)-sl.charCodeAt(k-1)===d))set(j,best[i]+6+Math.log2(len),i,'последовательность «'+s+'»');
+      if(len>=4&&KB.some(r=>r.includes(sl)||[...r].reverse().join('').includes(sl)))set(j,best[i]+8+Math.log2(len),i,'клавиатурный ряд «'+s+'»');
+      if(len===4&&/^(19|20)\d\d$/.test(s))set(j,best[i]+7,i,'год «'+s+'»');
+      if(len>=4)for(const v of V){
+        const w=v.slice(i,j);
+        if(DICT.has(w)){
+          let c=PHSET.has(w)?9:14.3;
+          if(s!==sl)c+=(s[0]!==sl[0]&&s.slice(1)===sl.slice(1))||s===s.toUpperCase()?1:2.5;
+          for(let k=i;k<j;k++)if(lo[k]!==v[k])c+=1.5;
+          set(j,best[i]+c,i,'слово «'+s+'»');
+        }
+      }
+    }
+  }
+  const found=[];
+  for(let k=n;k>0;k=from[k].i)if(from[k].t)found.unshift(from[k].t);
+  return{bits:best[n],found};
+}
+function analyze(){
+  const p=$pw.value,fill=$('fill');
+  if(!p){fill.style.width='0';$('lvl').textContent='Введи пароль';$('lvl').style.color='';$('bits').textContent='';$('time').textContent='—';$('brute').textContent='—';$('info').textContent='—';$('tips').innerHTML='';return}
+  const c={low:/[a-zа-яё]/.test(p),up:/[A-ZА-ЯЁ]/.test(p),dig:/\d/.test(p),sp:/[^a-zA-Zа-яА-ЯёЁ0-9]/.test(p)};
+  const cyr=/[а-яё]/i.test(p);
+  let pool=(c.low?(cyr?33:26):0)+(c.up?(cyr?33:26):0)+(c.dig?10:0)+(c.sp?33:0);
+  if(cyr&&/[a-z]/i.test(p))pool+=26;
+  const brute=p.length*Math.log2(pool||1),E=est(p,pool);
+  let bits=Math.min(brute,E.bits);
+  const weak=E.found.slice(0,4).map(x=>'Найдено: '+x+' — взломщики проверяют такое в первую очередь.');
+  if(common.includes(p.toLowerCase())){bits=Math.min(bits,10);weak.unshift('Это один из самых популярных паролей — его подберут за секунды.')}
+  if(/^\d{1,6}$/.test(p))bits=Math.min(bits,20);
+  const secs=Math.pow(2,bits)/2/1e10,bsecs=Math.pow(2,brute)/2/1e10;
+  let lv,col,w;
+  if(bits<28){lv='Очень слабый';col='var(--bad)';w=15}else if(bits<40){lv='Слабый';col='#ff8a47';w=35}else if(bits<60){lv='Средний';col='var(--warn)';w=58}else if(bits<80){lv='Хороший';col='#b5e05e';w=80}else{lv='Отличный';col='var(--ok)';w=100}
+  fill.style.width=w+'%';fill.style.background=col;$('lvl').textContent=lv;$('lvl').style.color=col;
+  $('bits').textContent='≈ '+Math.round(bits)+' бит энтропии';
+  $('time').textContent=fmt(secs);$('brute').textContent=fmt(bsecs);$('info').textContent=p.length+' симв. / '+pool;
+  const long=p.length>=12;
+  const t=['<li class="'+(long?'yes">✓ Длина от 12 символов':'no">✗ Слишком короткий: нужно минимум 12 символов (сейчас '+p.length+')')+'</li>'];
+  const miss=[[c.up,'заглавные буквы'],[c.low,'строчные буквы'],[c.dig,'цифры'],[c.sp,'спецсимволы']].filter(x=>!x[0]).map(x=>x[1]);
+  if(miss.length&&bits<80)t.push('<li>Можно добавить: '+miss.join(', ')+'. Но длина и непредсказуемость важнее.</li>');
+  const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  $('tips').innerHTML=t.join('')+weak.map(x=>'<li class="no">⚠ '+esc(x)+'</li>').join('');
+}
+$pw.oninput=analyze;
+$('me').oninput=analyze;
+
+/* 2. Генератор */
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
+$('len').oninput=()=>{$('lenv').textContent=$('len').value;generate()};
+['cu','cd','cs'].forEach(i=>$(i).onchange=generate);
+function generate(){
+  const words=$('mw').checked;
+  $('o-words').hidden=!words;$('o-chars').hidden=words;
+  if(words){
+    const r=Array.from({length:+$('cnt').value},()=>PH[rnd(PH.length)]);
+    $('out').textContent=r.join('-')+'-'+(10+rnd(90));return;
+  }
+  const L=+$('len').value,sets=['abcdefghijkmnopqrstuvwxyz'];
+  if($('cu').checked)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+  if($('cd').checked)sets.push('23456789');
+  if($('cs').checked)sets.push('!@#$%^&*()-_=+?');
+  const all=sets.join('');
+  const r=sets.map(s=>s[rnd(s.length)]);
+  while(r.length<L)r.push(all[rnd(all.length)]);
+  for(let i=r.length-1;i>0;i--){const j=rnd(i+1);[r[i],r[j]]=[r[j],r[i]]}
+  $('out').textContent=r.join('');
+}
+$('gen').onclick=generate;
+$('cnt').oninput=()=>{$('cntv').textContent=$('cnt').value;generate()};
+document.querySelectorAll('input[name=mode]').forEach(i=>i.onchange=generate);
+$('cp').onclick=async()=>{
+  const v=$('out').textContent;
+  if(v.startsWith('Нажми')){toast('Сначала сгенерируй пароль');return}
+  let ok=false;
+  try{await navigator.clipboard.writeText(v);ok=true}catch(e){
+    const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand('copy')}catch(e2){}ta.remove();
+  }
+  toast(ok?'Пароль скопирован ✓':'Не удалось скопировать — выдели пароль вручную');
+};
+
+/* 3. Тест */
+/* [ситуация, верный ответ, неверный 1, неверный 2, объяснение, тема, 1 = это не обман] */
+const BANK=[["В школьном чате пришло сообщение: «Срочно! Оценки за четверть изменены. Проверь в дневнике: <code>https://dnevnik-ru.login-school.top/auth</code>».","Не буду переходить: открою электронный дневник сам через официальный сайт или приложение","Перейду по ссылке: в адресе есть «dnevnik», значит это дневник","Перейду, но сначала проверю, есть ли замочек https","Адрес только похож на настоящий. Мошенники копируют страницу входа, чтобы украсть логин и пароль. Всегда заходи на сервис сам, набрав адрес или открыв закладку, а не по ссылке из сообщения.","L",0],
+["Звонит «оператор связи»: «Ваша SIM-карта будет заблокирована. Назовите код из SMS, чтобы подтвердить номер».","Положу трубку и сам позвоню оператору по номеру с официального сайта","Спрошу фамилию и номер сотрудника, а потом назову код","Назову код, только если звонят с номера, похожего на официальный","Код из SMS — это ключ к твоему аккаунту. Настоящий оператор его никогда не спрашивает. Давление и срочность — главный признак мошенников. Не продолжай разговор и перезвони по официальному номеру.","C",0],
+["Приходит письмо от «администратора школы»: «Ваша учётная запись будет удалена. Отправьте логин и пароль в ответ на это письмо».","Ничего не отправлю, а о письме сообщу учителю или настоящему администратору","Отвечу и спрошу, зачем нужен пароль; если объяснят, отправлю","Отправлю пароль, а сразу после этого сменю его","Настоящие администраторы никогда не просят пароль — они могут сбросить его сами. Любая просьба прислать пароль — обман. Сообщи о письме взрослым и не отвечай.","P",0],
+["В популярной игре появилось окно: «Получи 10 000 бесплатной валюты! Введи логин и пароль от аккаунта на сайте-генераторе».","Не буду: бесплатные «генераторы» воруют аккаунты","Введу данные от запасного аккаунта с тем же паролем","Сначала поищу отзывы под этой акцией и, если они хорошие, введу","«Генераторы валюты» нужны, чтобы украсть аккаунт. Валюту выдаёт только сама игра. Не используй один пароль на разных сервисах — иначе взломают и остальные.","P",0],
+["Ты в кафе. Есть открытая сеть «Free_WiFi» без пароля, и тебе срочно нужно зайти в почту и в банковское приложение.","Использую мобильный интернет или защищённую сеть и не буду вводить важные данные в открытой","Зайду только в банк: у приложения своя защита, остальное неважно","Подключусь, если рядом сидят люди и тоже пользуются этой сетью","В открытой сети злоумышленник может перехватить данные или создать поддельную точку доступа. Для важных входов лучше мобильный интернет или VPN, а в общественном Wi-Fi не вводи пароли и данные карт.","D",0],
+["Друг пишет в мессенджере: «Выручи, срочно 2000 ₽, верну завтра». Это нетипично для него.","Позвоню другу или уточню лично","Напишу в том же чате «это точно ты?» и переведу после ответа «да»","Переведу небольшую часть, чтобы не обидеть друга","Взломанные аккаунты рассылают просьбы о деньгах. Проверь через звонок или личную встречу.","C",0],
+["На столбе QR-код: «Сканируй и получи скидку 90%».","Не буду сканировать, проверю акцию на официальном сайте","Отсканирую, но введу только номер телефона","Отсканирую и оплачу, если на странице есть логотип известного магазина","QR-код может вести на поддельный сайт. Не вводи данные карты на страницах, куда попал случайно.","L",0],
+["Возле школы ты нашёл флешку с надписью «Фото выпускного».","Отдам учителю и не буду подключать","Подключу к школьному компьютеру: там стоит антивирус","Открою только фотографии, программы запускать не буду","Брошенные флешки часто содержат вирусы, которые запускаются при подключении.","D",0],
+["В чате прислали файл «Читы для игры.exe».","Не запущу, файл может быть вирусом","Проверю антивирусом и запущу, если он ничего не найдёт","Запущу, если другие в чате пишут, что всё работает","Читы часто содержат трояны, которые крадут пароли и аккаунты.","D",0],
+["Сайт показывает окно: «Браузер устарел, нажмите Установить».","Закрою окно, обновлю браузер через его настройки","Нажму «Установить», если окно выглядит как у моего браузера","Скачаю файл, но перед запуском проверю его название","Фальшивые «обновления» устанавливают вредоносные программы. Обновляйся только через настройки.","L",0],
+["Приходит SMS: «Посылка ждёт, оплатите пошлину 49 ₽ по ссылке».","Не открою, проверю в официальном приложении доставки","Оплачу с карты, на которой почти нет денег","Перейду по ссылке и посмотрю, настоящий ли это сайт доставки","Сумма мала специально: цель — украсть данные карты на поддельной странице.","C",0],
+["На странном сайте просят: «Проголосуй за меня, войди через соцсеть».","Не буду вводить пароль на непонятном сайте","Войду, если на странице есть кнопка входа через соцсеть","Войду, а после голосования сменю пароль","Поддельные формы входа воруют пароли. Вводи пароль только на настоящем сайте сервиса.","P",0],
+["Приложение-фонарик просит доступ к контактам, микрофону и SMS.","Откажу и найду другое приложение","Разрешу всё: приложение из магазина уже проверено","Разрешу, но буду пользоваться фонариком без интернета","Приложению для фонарика такие права не нужны. Давай только необходимые разрешения.","D",0],
+["Нужно придумать пароли для новых аккаунтов. Как лучше?","Для каждого сервиса свой пароль","Один очень длинный пароль для всех сайтов","Один общий пароль и название сайта в конце","Если пароль утечёт с одного сайта, одинаковые пароли откроют и остальные аккаунты.","P",0],
+["Сервис предлагает включить двухфакторную защиту (код из приложения или SMS).","Включу сразу","Включу позже, если замечу подозрительный вход","Не буду включать: мой пароль и так длинный","Даже при утечке пароля злоумышленник не войдёт без второго подтверждения.","P",1],
+["Письмо: «Ваш аккаунт взломан! Срочно смените пароль по ссылке».","Зайду на сайт сам и проверю там","Перейду по ссылке и сменю пароль, пока не поздно","Открою ссылку, чтобы проверить, настоящая ли страница","Ссылка из письма может вести на копию сайта. Заходи на сервис сам.","L",0],
+["В игре незнакомец предлагает дорогой обмен и даёт ссылку на «безопасный обмен».","Откажусь, обмен только внутри игры","Перейду по ссылке, если у незнакомца высокий уровень в игре","Сначала обменяюсь по ссылке дешёвым предметом для проверки","Внешние «безопасные обмены» — типичная схема кражи аккаунтов и предметов.","M",0],
+["Звонок «из банка»: «С карты списывают деньги, назовите CVC-код».","Положу трубку и позвоню в банк по номеру на карте","Назову только CVC: без номера карты он бесполезен","Попрошу доказать, что это банк, и если назовут моё имя, продиктую код","Банк никогда не спрашивает CVC, PIN и коды из SMS.","C",0],
+["Незнакомец в соцсети просит фото и название твоей школы.","Не отвечу, заблокирую и расскажу взрослым","Отправлю фото, где не видно лица, а название школы напишу","Сначала спрошу, сколько ему лет, и если он ровесник, отвечу","Личные данные и фото помогают мошенникам и злоумышленникам. С незнакомцами этим не делятся.","S",0],
+["Пост: «Репост и получи iPhone, введи номер телефона и код из SMS».","Игнорирую, это обман","Введу номер, но код из SMS называть не стану, пока не увижу приз","Проверю, много ли лайков у поста, и тогда участвую","Код из SMS нужен, чтобы подключить твой номер к чужому аккаунту. Бесплатных iPhone не раздают.","C",0],
+["Ты вошёл в почту на компьютере в библиотеке.","Выйду из аккаунта и не сохраню пароль в браузере","Закрою вкладку: сайт сам завершит сеанс","Сохраню пароль, но потом очищу историю","Закрытая вкладка не выходит из аккаунта: следующий человек может им воспользоваться.","P",0],
+["Есть открытая сеть с названием как у школы, но без пароля.","Не подключусь, уточню название и пароль у учителя","Подключусь, но буду заходить только в дневник","Подключусь, если название сети совпадает буква в букву","Мошенники создают «двойников» известных сетей, чтобы перехватывать данные.","D",0],
+["«Классный руководитель» с нового номера просит прислать паспортные данные.","Проверю лично у учителя, пока ничего не отправляю","Отправлю, если на фото в профиле действительно он","Спрошу, как зовут директора, и после верного ответа отправлю","Мошенники копируют имя и фото. Любую просьбу о документах проверяй другим способом.","S",0],
+["Письмо от неизвестного с вложением «Счёт.pdf.exe».","Не открою: .exe — это программа, а не документ","Открою, но макросы и всплывающие окна разрешать не буду","Открою на телефоне: на нём такой файл не сможет навредить","Двойное расширение скрывает вирус под видом документа.","D",0],
+["Интернет-магазин: цены в 5 раз ниже рынка, оплата только переводом на карту.","Не буду покупать","Куплю одну недорогую вещь для проверки","Куплю, если на сайте много хороших отзывов","Слишком низкая цена и оплата переводом на карту — признаки мошеннического магазина.","M",0],
+["Бот обещает показать, кто смотрит твой профиль, и просит войти в аккаунт.","Не буду, такие сервисы воруют аккаунты","Войду, а потом сразу выйду из бота","Войду, если ботом пользуются мои одноклассники","Такой функции не существует: бот собирает логины и пароли.","P",0],
+["Телефон предлагает установить обновление системы.","Установлю: обновления закрывают уязвимости","Отложу, пока не перестанет работать какое-нибудь приложение","Скачаю обновление с сайта, найденного по рекламе","Взломщики используют известные дыры в старых версиях. Обновления их закрывают.","D",1],
+["Друг просит пароль от твоей игры, чтобы «прокачать персонажа».","Не передам пароль никому","Дам пароль, а вечером сменю","Дам пароль: мы давно дружим и он не подведёт","Пароль знаешь только ты. Передавая его, ты теряешь контроль над аккаунтом.","P",0],
+["Ты завёл новый профиль в соцсети.","Закрою профиль и отключу геометки","Оставлю открытым, но не буду принимать незнакомцев в друзья","Закрою профиль, а геометки оставлю для друзей","Открытые данные и геометки показывают, где ты живёшь и учишься.","S",0],
+["Под видео: «Скачать мод бесплатно: ссылка в описании».","Скачаю только с официального сайта","Скачаю по ссылке и проверю антивирусом после установки","Скачаю, если под видео много благодарных комментариев","Моды с левых сайтов часто содержат вирусы и майнеры.","D",0],
+["Пишут: «Вы выиграли в лотерею!» хотя ты не участвовал.","Игнорирую и удаляю","Отвечу и узнаю подробности, ничего не оплачивая","Оплачу небольшую комиссию только после звонка организатору","Выигрыш в несуществующей лотерее — обман. Платить «комиссию» нельзя.","M",0],
+["Незнакомец шантажирует: «Заплати, или опубликую твоё фото».","Не плачу, сохраняю переписку и говорю взрослым","Заплачу один раз и возьму обещание удалить фото","Удалю переписку и аккаунт, чтобы всё забылось","Платёж не останавливает шантаж. Помогут взрослые, школа и полиция.","S",0],
+["В классном чате над тобой издеваются и выкладывают оскорбительный мем.","Сохраню скриншоты, заблокирую, расскажу взрослым","Удалю мем из чата и сделаю вид, что ничего не было","Выложу в ответ такой же мем про обидчика","Скриншоты нужны как доказательства. Кибербуллинг можно остановить, если не молчать.","S",0],
+["Видео с известным блогером призывает вложить деньги в «гарантированный доход».","Не поверю, дипфейк может подделать голос и лицо","Вложу совсем немного, чтобы проверить","Вложу, если ролик опубликован на крупной площадке","Гарантированного дохода не бывает. Видео и голос теперь можно подделать.","M",0],
+["Голосовое «от мамы» с чужого номера: «Я в беде, срочно переведи деньги».","Перезвоню маме на её обычный номер","Переведу, если голос точно похож на мамин","Напишу на этот новый номер и спрошу, она ли это","Голос могут подделать. Перезвони по знакомому номеру или задай вопрос, ответ на который знают только вы.","C",0],
+["Всплывающее окно: «Телефон заражён! Найдено 5 вирусов!»","Закрою окно, ни на что не нажимая","Нажму «Отмена» в самом окне и проверю телефон","Установлю антивирус, который предлагает это окно","Это реклама-страшилка, которая ведёт к вредоносным программам.","L",0],
+["Что делать с важными файлами (проекты, фото)?","Делать копии и хранить их отдельно","Хранить две копии в разных папках одного ноутбука","Отправить файлы самому себе в мессенджер и удалить оригиналы","Копия спасёт данные при поломке, краже или вирусе-шифровальщике.","D",0],
+["В магазине ты вводишь PIN-код, рядом стоят люди.","Закрою клавиатуру рукой","Введу быстро, чтобы никто не успел запомнить","Попрошу кассира набрать PIN за меня","Подглядывание — простой способ узнать PIN.","M",0],
+["Сайт онлайн-игры требует скан паспорта для регистрации.","Не отправлю, игре паспорт не нужен","Отправлю скан, замазав только фотографию","Отправлю, если сайт обещает удалить скан после проверки","Документы могут использовать для оформления займов и взлома. Игры их не требуют.","S",0],
+["Объявление: «Школьникам 5000 ₽ в день, нужна ваша карта для проверки».","Откажусь: это схема, где твоя карта станет «дропом»","Соглашусь, но карту заведу новую и пустую","Попрошу показать договор и тогда отдам карту","Через такие карты отмывают деньги мошенников. За это грозит ответственность.","M",0],
+["Ты продаёшь вещь, «покупатель» просит код из SMS для предоплаты.","Откажусь: для получения денег код не нужен","Назову код, если деньги уже пообещали перевести","Назову код, но с карты, где мало денег","Код из SMS позволяет списать деньги или войти в аккаунт.","M",0],
+["Ты продаёшь старый телефон.","Сброшу до заводских настроек и выйду из аккаунтов","Удалю фото и переписку вручную и отдам","Выйду из соцсетей, а остальное оставлю","Иначе новый владелец получит доступ к твоим данным и аккаунтам.","S",0],
+["В письме от «банка» короткая ссылка вида bit.ly/3xyz.","Не нажму, зайду в банк сам","Нажму и проверю, как выглядит открывшаяся страница","Нажму, если письмо пришло в то же время, что и обычные от банка","Короткие ссылки скрывают настоящий адрес сайта.","L",0],
+["Расширение «Бесплатный VPN» из неизвестного источника просит доступ ко всем сайтам.","Не поставлю, возьму проверенное из официального магазина","Поставлю, если у расширения высокая оценка на его сайте","Поставлю и буду включать только изредка","Такие расширения могут читать пароли и всё, что ты вводишь на сайтах.","D",0],
+["В метро на телефон приходит файл по Bluetooth от неизвестного.","Откажусь и отключу приём от неизвестных","Приму и проверю антивирусом перед открытием","Приму, если имя устройства похоже на имя знакомого","Файл от незнакомца может быть вредоносным или неприличным.","D",0],
+["Ты узнал, что твой пароль попал в утечку.","Сменю его везде, где он использовался, и включу 2FA","Сменю только на том сайте, где произошла утечка","Поменяю в пароле одну букву на всех сайтах","Утёкшие пароли пробуют на других сайтах. Новый пароль должен быть уникальным.","P",0],
+["Письмо «от Госуслуг»: «Подтвердите данные» с адресом gosuslugi-help.com.","Не перейду: адрес не официальный","Перейду: слово gosuslugi в адресе есть","Перейду, но введу только телефон","Мошенники делают похожие домены. Проверяй адрес и заходи на сайт сам.","L",0],
+["Одноклассник показывает программу для «взлома» аккаунта друга «в шутку».","Не буду, это нарушение закона и чужих прав","Попробую на аккаунте друга, если он сам разрешил в шутку","Скачаю программу и только посмотрю, как она работает","Доступ к чужому аккаунту без разрешения — правонарушение, даже «в шутку».","S",0],
+["Незнакомец пишет: «Я ошибся номером, тебе пришёл код — перешли его».","Не отправлю код никому","Отправлю код, если он объяснит, зачем тот нужен","Отправлю, а потом на всякий случай сменю пароль","Код — ключ к твоему аккаунту. «Ошибка номера» — известная уловка.","P",0],
+["Ты только что сам вошёл в почту с нового телефона, и пришло уведомление: «Выполнен вход» с моделью этого телефона и твоим городом.","Это мой вход: ссылки нажимать не нужно, всё в порядке","Сменю пароль по первой ссылке из поиска, вдруг это взлом","Нажму «Это был не я» на всякий случай, хуже не будет","Уведомления о входе полезны. Если время, устройство и город твои, всё в порядке. Если нет, открой сервис сам и смени пароль.","P",1],
+["Минуту назад ты сам нажал «Забыл пароль» на сайте, и тебе пришло письмо с кодом.","Введу код на той странице, где сам его запросил","Не буду вводить: коды из писем никому и никуда вводить нельзя","Перешлю письмо в поддержку и подожду ответа","Код, который ты сам запросил, можно ввести на том же сайте. Опасно сообщать его другим людям.","P",1],
+["Ты оплачиваешь обед в столовой, и банковское приложение просит подтвердить платёж. Сумма и получатель совпадают.","Подтвержу: это мой платёж, данные совпадают","Отклоню: подтверждать платежи в приложении всегда опасно","Подтвержу сразу, не читая: я же сейчас плачу","Подтверждать можно операцию, которую ты сам начал, проверив сумму и получателя.","M",1],
+["Учитель на уроке сказал, что пришлёт тест. Вечером он сам отправил ссылку в классный чат, адрес совпадает с сайтом школьной платформы.","Открою: я жду эту ссылку и проверил адрес","Не открою: ссылки из чатов открывать нельзя, даже от учителя","Открою любую ссылку из этого чата: там все свои","Ссылка ожидаемая, отправитель знакомый, адрес верный. Эти признаки вместе позволяют ей доверять.","L",1],
+["Навигатор, установленный из официального магазина, просит доступ к геолокации.","Разрешу «только во время использования»","Запрещу геолокацию: приложения не должны знать, где я","Разрешу всё, что попросит: оно из официального магазина","Навигатору геолокация нужна для работы. Давай только то разрешение, которое связано с задачей приложения.","D",1],
+["На твоём личном ноутбуке с паролем на вход браузер предлагает сохранить новый уникальный пароль в менеджере паролей.","Сохраню: это мой защищённый компьютер","Откажусь: сохранять пароли в браузере опасно в любом случае","Сохраню и заодно сделаю этот пароль общим для всех сайтов","Менеджер паролей на своём защищённом устройстве помогает иметь разные сложные пароли.","P",1],
+["Ты сам открыл приложение электронного дневника, и внутри него есть объявление о родительском собрании.","Прочитаю: это объявление внутри официального приложения","Не буду читать: объявления в приложениях часто бывают фишингом","Позвоню в банк и заблокирую карту на всякий случай","Ты сам открыл официальное приложение, а объявление ничего у тебя не просит.","L",1],
+["Приходит SMS от банка о покупке, которую ты только что сделал. Ссылок и просьб позвонить в нём нет.","Ничего делать не нужно: это обычное уведомление","Перезвоню по номеру из поиска, чтобы отменить уведомление","Заблокирую карту: банк не должен присылать такие SMS","Обычное уведомление о твоей покупке ничего не требует. Насторожиться стоит, если операция чужая.","M",1]];
+const TOPIC={L:'Ссылки и сайты',C:'Звонки и сообщения',P:'Пароли и аккаунты',D:'Устройства, файлы и сети',S:'Личные данные и поведение в сети',M:'Деньги и покупки'};
+let qi=0,sc=0,Q=[],miss=[];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(){
+  /* в каждой попытке 1–2 ситуации без обмана */
+  const n=1+rnd(2),pick5=shuffle(BANK.filter(q=>q[6])).slice(0,n).concat(shuffle(BANK.filter(q=>!q[6])).slice(0,5-n));
+  Q=shuffle(pick5).map(([s,r,w1,w2,e,t])=>{const a=shuffle([r,w1,w2]);return{s,a,c:a.indexOf(r),e,t}});
+  miss=[];
+}
+function render(){
+  const z=$('quiz');
+  if(qi>=Q.length){
+    const m=sc===5?['Эксперт по кибербезопасности','Все ответы верные. Так держать!']:sc>=4?['Опытный пользователь','Почти идеально. Разбери ошибку ниже.']:sc>=3?['Нужно подтянуть знания','Базовые правила ты знаешь, но злоумышленники могут тебя обмануть.']:['Зона риска','Прочитай разбор ошибок и пройди тест ещё раз.'];
+    const rev=miss.length?'<div class="review"><h2>Разбор ошибок</h2><p class="sub">Повтори темы: '+[...new Set(miss.map(q=>TOPIC[q.t]))].join(', ')+'</p>'+miss.map(q=>'<div class="exp bad"><strong>'+q.s+'</strong>Верный ответ: '+q.a[q.c]+'<br>'+q.e+'</div>').join('')+'</div>':'';
+    z.innerHTML='<div class="res"><div class="score">'+sc+' / 5</div><h2>'+m[0]+'</h2><p class="sub">'+m[1]+'</p>'+rev+'<button class="btn" id="again" type="button">Пройти заново</button></div>';
+    $('again').onclick=()=>{qi=0;sc=0;deal();render()};return;
+  }
+  const q=Q[qi];
+  z.innerHTML='<h2>Тест «Антифишинг»</h2><p class="sub">5 случайных ситуаций из '+BANK.length+'. Не всё здесь обман — разбирайся внимательно.</p><div class="q-head"><span>Ситуация '+(qi+1)+' из 5</span><span>Баллы: '+sc+'</span></div><div class="prog"><i style="width:'+(qi/5*100)+'%"></i></div><p class="scn">'+q.s+'</p><div class="ans">'+q.a.map((t,i)=>'<button type="button" data-i="'+i+'">'+t+'</button>').join('')+'</div><div id="fb" aria-live="polite"></div>';
+  z.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function pick(i){
+  const q=Q[qi],ok=i===q.c;if(ok)sc++;else miss.push(q);
+  document.querySelectorAll('.ans button').forEach((b,k)=>{b.disabled=true;if(k===q.c)b.classList.add('good');else if(k===i)b.classList.add('bad')});
+  $('fb').innerHTML='<div class="exp'+(ok?'':' bad')+'"><strong>'+(ok?'Верно!':'Это ошибка.')+'</strong>'+q.e+'</div><p><button class="btn" id="next" type="button">'+(qi===4?'Показать результат':'Дальше')+'</button></p>';
+  $('next').onclick=()=>{qi++;render()};$('next').focus();
+}
+deal();render();generate();
+</script>
+</body>
+</html>
